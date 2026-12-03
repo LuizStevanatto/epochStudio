@@ -1,0 +1,959 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Epoch · Protótipo da landing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: conceito "Linha Epoch". Uma linha atravessa a página; faixas escuras (Abismo/Marinho) e claras (Névoa) alternam. Grid 12 col, canto EP (superior direito) como único raio. Visual único dark-first, deliberado. */
+:root{
+  --abismo:#050B1A; --marinho:#0A1630; --profundo:#12244A; --traco:#1F3563;
+  --azul:#2F6BFF; --azul2:#4A7FFF; --sinal:#8DB1FF;
+  --nevoa:#EEF2F9; --gelo:#FFFFFF; --tinta:#0B1424; --ardosia:#5A6A86; --bruma:#9DAAC4; --fg:#E9EEF8;
+  --borda-clara:#D3DCEB; --teal:#3CCFC6;
+  --f:"Geist","Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --r:28px; --ease:cubic-bezier(.2,.7,.1,1); --ease-line:cubic-bezier(.6,0,.2,1);
+  --gx:max(20px,env(safe-area-inset-left,0px)); --gxr:max(20px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+@media (min-width:768px){:root{--gx:max(40px,env(safe-area-inset-left,0px));--gxr:max(40px,env(safe-area-inset-right,0px))}}
+@media (min-width:1280px){:root{--gx:80px;--gxr:80px}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--abismo);color:var(--fg);font-family:var(--f);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--abismo)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sinal);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+main{overflow-x:clip}
+.cap .in-wrap>*{min-width:0}
+.in-wrap{max-width:1280px;margin:0 auto;padding-left:var(--gx);padding-right:var(--gxr)}
+.sec{position:relative;padding-block:clamp(96px,13vw,192px)}
+.dark{background:var(--marinho)}
+.abyss{background:var(--abismo)}
+.light{background:var(--nevoa);color:var(--tinta)}
+.grid-bg::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,rgba(141,177,255,.13) 1px,transparent 0);background-size:32px 32px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 45%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 60% 45%,#000 20%,transparent 75%)}
+.eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sinal)}
+.light .eyebrow{color:var(--azul)}
+.tri{display:inline-grid;gap:3px;flex:none}
+.tri i{display:block;height:2px;background:currentColor;width:14px}
+.tri i:nth-child(2){width:9px}
+.h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.03em;line-height:1.06;margin-top:24px}
+.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--bruma);max-width:56ch}
+.light .lead{color:var(--ardosia)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 26px;border:0;border-radius:0 16px 0 0;background:var(--azul);color:#fff;font-size:15.5px;font-weight:500;text-decoration:none;cursor:pointer;transition:background .24s var(--ease),box-shadow .24s var(--ease)}
+.btn .ar{transition:transform .24s var(--ease)}
+.btn:hover{background:var(--azul2)}
+.btn:hover .ar{transform:translateX(4px)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--traco);color:var(--fg)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--sinal)}
+.mono{font-family:var(--mono)}
+
+/* reveal: elementos sempre visíveis em repouso; a animação só acontece quando entram */
+.js .rv.go{animation:rise .8s var(--ease) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{transform:translateY(22px);opacity:.15}to{transform:none;opacity:1}}
+
+/* ---------- espinha fixa (desktop) ---------- */
+.spine{position:fixed;left:36px;top:96px;bottom:40px;width:1px;z-index:40;pointer-events:none;display:none}
+.spine .track{position:absolute;inset:0;background:rgba(141,177,255,.14)}
+.spine .fill{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--azul);transform-origin:top;transform:scaleY(var(--sp,0))}
+.spine .mk{position:absolute;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--abismo);border:1px solid rgba(141,177,255,.4);transition:background .3s,border-color .3s}
+.spine .mk.on{background:var(--sinal);border-color:var(--sinal)}
+.spine.onlight .track{background:rgba(11,20,36,.12)}
+.spine.onlight .mk{background:var(--nevoa);border-color:rgba(47,107,255,.4)}
+.spine.onlight .mk.on{background:var(--azul);border-color:var(--azul)}
+@media (min-width:1280px){.spine{display:block}}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:50;transition:transform .4s var(--ease),background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(10,22,48,.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:rgba(141,177,255,.12)}
+.nav.hide{transform:translateY(-110%)}
+.nav .in-wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:14.5px}
+.nav ul a{text-decoration:none;color:var(--bruma);transition:color .2s;position:relative;padding:6px 0}
+.nav ul a:hover,.nav ul a.on{color:var(--fg)}
+.nav ul a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sinal)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+.nav .prog{position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--azul);transform-origin:left;transform:scaleX(var(--sp,0))}
+.burger{display:none;width:44px;height:44px;border:0;background:transparent;cursor:pointer;place-items:center}
+.burger .tri i{width:20px;height:2px}.burger .tri i:nth-child(2){width:13px}
+.burger .tri{gap:5px}
+.proto{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bruma);border:1px solid var(--traco);padding:3px 7px}
+@media (max-width:980px){.nav ul,.nav .btn,.proto{display:none}.burger{display:grid}}
+.menu{position:fixed;inset:0;z-index:70;background:var(--abismo);padding:calc(env(safe-area-inset-top,0px) + 24px) var(--gxr) 32px var(--gx);display:flex;flex-direction:column;gap:8px}
+.menu .top{display:flex;justify-content:space-between;align-items:center;height:48px;margin-bottom:32px}
+.menu a.it{font-size:34px;font-weight:600;letter-spacing:-.03em;text-decoration:none;padding:10px 0;border-bottom:1px solid var(--traco);display:flex;justify-content:space-between;align-items:baseline}
+.menu a.it span{font-family:var(--mono);font-size:12px;color:var(--sinal)}
+.menu .btn{margin-top:auto}
+.x{width:44px;height:44px;border:1px solid var(--traco);background:transparent;cursor:pointer;font-size:20px;border-radius:0 12px 0 0}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--abismo);overflow:hidden;padding-top:calc(72px + 56px);padding-bottom:72px}
+.hero::after{content:"";position:absolute;width:900px;height:900px;right:-200px;top:-120px;background:radial-gradient(circle,rgba(47,107,255,.16),transparent 62%);pointer-events:none}
+.hero .in-wrap{position:relative;z-index:1;display:grid;grid-template-columns:6fr 6fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,4.3vw,62px);line-height:1;letter-spacing:-.045em;margin-top:28px}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .ln>span{display:inline-block}
+.js .hero h1 .ln>span{animation:lnup 1s var(--ease) both;animation-delay:calc(300ms + var(--i)*90ms)}
+@keyframes lnup{from{transform:translateY(105%)}to{transform:none}}
+.hero .lead{margin-top:28px}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}
+.core-wrap{position:relative;aspect-ratio:1.08/1;width:100%;max-width:100%;min-width:0}
+.core-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scrollhint{display:flex;align-items:center;gap:12px;margin-top:72px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--bruma)}
+.scrollhint .tri i{animation:hint 1.8s ease-in-out infinite}
+.scrollhint .tri i:nth-child(2){animation-delay:.15s}.scrollhint .tri i:nth-child(3){animation-delay:.3s}
+@keyframes hint{0%,100%{opacity:.3}50%{opacity:1}}
+@media (max-width:900px){
+  .hero{padding-top:calc(72px + 24px)}
+  .hero .in-wrap{grid-template-columns:1fr;gap:8px}
+  .core-wrap{order:-1;aspect-ratio:1/0.95;max-width:520px;margin:0 auto}
+  .hero .ctas .btn{flex:1 1 100%}
+  .scrollhint{display:none}
+}
+
+/* ---------- posicionamento ---------- */
+.pos .head{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:end}
+.pos .lead{max-width:46ch}
+.plant{position:relative;margin-top:88px;display:grid;grid-template-columns:1fr 2px 1fr;column-gap:56px;row-gap:18px;--p:0}
+.plant .axis{grid-column:2;grid-row:1/span 4;background:var(--azul);transform-origin:top;transform:scaleY(var(--p))}
+.blk{position:relative;background:var(--gelo);border:1px solid var(--borda-clara);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;color:var(--tinta);min-width:0;
+  transform:translate(calc(var(--dx)*(1 - var(--p))),calc(var(--dy)*(1 - var(--p)))) rotate(calc(var(--rt)*1deg*(1 - var(--p))));
+  border-radius:0 calc(var(--p)*16px) 0 0;box-shadow:0 1px 0 rgba(11,20,36,.03)}
+.blk .mono{font-size:11px;letter-spacing:.08em;color:var(--ardosia);text-transform:uppercase}
+.blk.l{grid-column:1;justify-self:end;width:min(100%,var(--w))}
+.blk.r{grid-column:3;justify-self:start;width:min(100%,var(--w))}
+.blk::after{content:"";position:absolute;top:50%;height:1px;width:56px;background:var(--azul);opacity:var(--p)}
+.blk.l::after{left:100%}.blk.r::after{right:100%}
+.blk .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--azul);flex:none;background:rgba(47,107,255,calc(var(--p)*1))}
+.plant-cap{display:flex;justify-content:space-between;margin-top:28px;font-family:var(--mono);font-size:12px;color:var(--ardosia);letter-spacing:.04em;gap:16px;flex-wrap:wrap}
+@media (max-width:900px){
+  .pos .head{grid-template-columns:1fr;gap:24px}
+  .plant{grid-template-columns:2px 1fr;column-gap:28px;margin-top:56px}
+  .plant .axis{grid-column:1;grid-row:1/span 8}
+  .blk.l,.blk.r{grid-column:2;justify-self:start;width:min(100%,var(--w))}
+  .blk.l::after,.blk.r::after{left:auto;right:100%;width:28px}
+}
+
+/* ---------- atuação (sticky) ---------- */
+.cap{position:relative;height:330vh;background:var(--marinho)}
+.cap .stick{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+.cap .in-wrap{width:100%;display:grid;grid-template-columns:6fr 6fr;gap:48px;align-items:center}
+.cap-list{list-style:none;margin:36px 0 0;padding:0 0 0 28px;position:relative;display:grid;gap:6px}
+.cap-list::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:var(--traco)}
+.cap-list .bar{position:absolute;left:0;top:10px;width:1px;height:calc(100% - 20px);background:var(--azul);transform-origin:top;transform:scaleY(var(--cp,0))}
+.cap-list button{all:unset;cursor:pointer;display:block;width:100%;padding:10px 0;position:relative}
+.cap-list button:focus-visible{outline:2px solid var(--sinal);outline-offset:4px}
+.cap-list .nm{display:block;font-size:clamp(28px,3.4vw,46px);font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--fg);opacity:.28;transition:opacity .48s var(--ease),transform .48s var(--ease)}
+.cap-list .ds{display:grid;grid-template-rows:0fr;transition:grid-template-rows .48s var(--ease),opacity .48s;opacity:0;color:var(--bruma);font-size:16.5px;max-width:42ch}
+.cap-list .ds>span{overflow:hidden}
+.cap-list li.on .nm{opacity:1;transform:translateX(6px)}
+.cap-list li.on .ds{grid-template-rows:1fr;opacity:1;margin-top:8px}
+.cap-list li::before{content:"";position:absolute;left:-32px;top:28px;width:9px;height:9px;border-radius:50%;background:var(--marinho);border:1px solid var(--traco);transition:.3s}
+.cap-list li{position:relative}
+.cap-list li.on::before{background:var(--sinal);border-color:var(--sinal);box-shadow:0 0 0 5px rgba(141,177,255,.12)}
+.cap-count{font-family:var(--mono);font-size:12px;color:var(--bruma);letter-spacing:.1em;margin-top:28px}
+.cap-viz{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:end;border:1px solid var(--traco);border-radius:0 var(--r) 0 0;background:radial-gradient(circle at 50% 50%,rgba(47,107,255,.1),transparent 60%),var(--abismo)}
+.cap-viz svg{position:absolute;inset:0;width:100%;height:100%}
+.cap-viz .st{opacity:0;transition:opacity .6s var(--ease)}
+.cap-viz .st.on{opacity:1}
+.cap-viz .tag{position:absolute;left:20px;bottom:18px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sinal)}
+.cap-tabs{display:none}
+@media (max-width:900px){
+  .cap{height:auto}
+  .cap .stick{position:relative;height:auto;padding-block:96px}
+  .cap .in-wrap{grid-template-columns:1fr;gap:28px}
+  .cap-list{display:none}
+  .cap-count{display:none}
+  .cap-tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:28px calc(-1*var(--gxr)) 0 0;padding-right:var(--gxr);scrollbar-width:none}
+  .cap-tabs button{scroll-snap-align:start;flex:none;min-height:44px;padding:0 16px;border:1px solid var(--traco);background:transparent;border-radius:0 12px 0 0;cursor:pointer;font-size:14.5px;color:var(--bruma);white-space:nowrap}
+  .cap-tabs button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+  .cap-viz{justify-self:stretch;max-width:none}
+  .cap-mdesc{display:block !important}
+}
+.cap-mdesc{display:none;color:var(--bruma);font-size:16px;margin-top:4px}
+.cap-mdesc b{display:block;color:var(--fg);font-size:24px;letter-spacing:-.02em;margin-bottom:6px;font-weight:600}
+
+/* ---------- ecossistema ---------- */
+.eco{overflow:hidden}
+.eco .head{text-align:center;display:grid;justify-items:center;gap:0}
+.eco .head .eyebrow{justify-content:center}
+.eco .lead{margin-top:24px;text-align:center}
+.eco-map{position:relative;margin:72px auto 0;max-width:980px}
+.eco-map svg{width:100%;height:auto;display:block;overflow:visible}
+.eco-map .ln{stroke:var(--azul);stroke-width:1.2;opacity:.45;transition:opacity .3s,stroke-width .3s;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--e,1))}
+.eco-map .area{cursor:pointer;outline:none}
+.eco-map .area circle{fill:var(--abismo);stroke:var(--sinal);stroke-width:1.5;transition:fill .3s,r .3s}
+.eco-map .area text{fill:var(--fg);font-family:var(--f);font-size:15px;transition:fill .3s}
+.eco-map .area.on circle,.eco-map .area:focus-visible circle{fill:var(--sinal)}
+.eco-map .area.on text{fill:#fff}
+.eco-map .area:focus-visible text{text-decoration:underline}
+.eco-map.hov .ln{opacity:.12}
+.eco-map .ln.on{opacity:1;stroke-width:2}
+.eco-map .orbit{transform-origin:500px 320px;animation:orb 90s linear infinite}
+@keyframes orb{to{transform:rotate(360deg)}}
+.eco-note{margin:28px auto 0;max-width:560px;min-height:84px;text-align:center;display:grid;gap:6px;align-content:start}
+.eco-note .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sinal)}
+.eco-note .v{font-size:19px;letter-spacing:-.01em}
+.eco-tree{display:none}
+@media (max-width:760px){
+  .eco-map,.eco-note{display:none}
+  .eco .head{text-align:left;justify-items:start}.eco .head .eyebrow{justify-content:flex-start}.eco .lead{text-align:left}
+  .eco-tree{display:grid;gap:40px;margin-top:48px}
+  .eco-tree .center{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--sinal);border-radius:0 14px 0 0;font-weight:600;letter-spacing:.06em;justify-self:start}
+  .eco-tree h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sinal);font-weight:500;margin-bottom:14px}
+  .eco-tree ul{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid var(--azul);display:grid;gap:0}
+  .eco-tree li{position:relative;padding:12px 0;border-bottom:1px solid var(--traco)}
+  .eco-tree li::before{content:"";position:absolute;left:-26px;top:22px;width:7px;height:7px;border-radius:50%;background:var(--sinal)}
+  .eco-tree li b{display:block;font-weight:500;font-size:17px}
+  .eco-tree li span{display:block;color:var(--bruma);font-size:14.5px;margin-top:2px}
+}
+
+/* ---------- como trabalhamos ---------- */
+.how .head{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:end}
+.steps{position:relative;margin-top:96px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;--p:0}
+.steps .rail{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--borda-clara)}
+.steps .rail i{position:absolute;inset:0;background:var(--azul);transform-origin:left;transform:scaleX(var(--p))}
+.step{position:relative;padding-top:48px;min-width:0;opacity:.45;transition:opacity .5s var(--ease)}
+.step.on{opacity:1}
+.step .nd{position:absolute;top:0;left:0;width:19px;height:19px;border-radius:50%;background:var(--nevoa);border:1.5px solid var(--borda-clara);display:grid;place-items:center;transition:border-color .4s}
+.step .nd::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--azul);transform:scale(0);transition:transform .4s var(--ease)}
+.step.on .nd{border-color:var(--azul)}
+.step.on .nd::after{transform:scale(1)}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--azul);letter-spacing:.1em}
+.step h3{font-size:clamp(26px,2.4vw,32px);letter-spacing:-.025em;margin-top:10px}
+.step p{color:var(--ardosia);margin-top:12px;font-size:16px;max-width:30ch}
+.step svg{display:block;margin-top:28px;width:64px;height:64px}
+.loop{position:relative;margin-top:44px;height:56px}
+.loop svg{width:100%;height:100%;display:block;overflow:visible}
+.loop path{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--lp,0))}
+.loop .lbl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul);background:var(--nevoa);padding:0 12px;white-space:nowrap}
+@media (max-width:900px){
+  .how .head{grid-template-columns:1fr;gap:24px}
+  .steps{grid-template-columns:1fr;gap:0;margin-top:56px;padding-left:40px}
+  .steps .rail{left:9px;right:auto;top:0;bottom:0;width:1px;height:auto}
+  .steps .rail i{transform-origin:top;transform:scaleY(var(--p))}
+  .step{padding:0 0 44px}
+  .step .nd{left:-40px;top:2px}
+  .step svg{display:none}
+  .loop{display:none}
+  .loop-m{display:flex !important}
+}
+.loop-m{display:none;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--azul);letter-spacing:.08em;text-transform:uppercase;padding-left:40px}
+
+/* ---------- manifesto ---------- */
+.mani{position:relative;height:210vh;background:var(--abismo)}
+.mani .stick{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+.mani .in-wrap{width:100%;position:relative;z-index:1}
+.mani h2{font-size:clamp(46px,8.4vw,132px);letter-spacing:-.05em;line-height:.96;font-weight:600}
+.mani h2 .w{display:block;overflow:hidden;padding-bottom:.04em}
+.mani h2 .w>span{display:inline-block;transform:translateY(calc((1 - var(--q,1))*105%))}
+.mani h2 .iso{color:var(--sinal);transform:translateX(calc(var(--iso,0)*1vw)) translateY(calc((1 - var(--q,1))*105%))}
+.mani p{margin-top:56px;max-width:40ch;margin-left:auto;font-size:clamp(18px,1.7vw,22px);color:var(--bruma);line-height:1.5;opacity:var(--o,1)}
+.mani svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:760px){.mani{height:auto}.mani .stick{position:relative;height:auto;padding-block:128px}.mani p{margin-left:0;margin-top:40px}}
+
+/* ---------- possibilidades ---------- */
+.poss .head{display:grid;gap:0}
+.acc{display:flex;gap:16px;margin-top:72px;height:480px}
+.pan{position:relative;flex:1 1 0;min-width:0;background:var(--gelo);border:1px solid var(--borda-clara);border-radius:0 var(--r) 0 0;padding:32px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden;transition:flex-grow .6s var(--ease),border-color .3s,background .3s;text-align:left;color:var(--tinta)}
+.pan.on{flex-grow:2.3;border-color:var(--azul)}
+.pan .k{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--azul)}
+.pan h3{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.025em;line-height:1.1;max-width:14ch}
+.pan p{color:var(--ardosia);margin-top:12px;max-width:34ch;font-size:16px}
+.pan .art{position:absolute;right:28px;top:28px;width:min(52%,300px);opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease) .1s,transform .5s var(--ease) .1s}
+.pan.on .art{opacity:1;transform:none}
+.pan .art svg{width:100%;height:auto;display:block}
+.pan::after{content:"";position:absolute;top:-1px;right:-1px;width:var(--r);height:var(--r);border-top:2px solid var(--azul);border-right:2px solid var(--azul);border-radius:0 var(--r) 0 0;opacity:0;transition:opacity .3s}
+.pan:hover::after,.pan.on::after{opacity:1}
+.acc-nav{display:none}
+@media (max-width:900px){
+  .acc{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(-1*var(--gxr));padding-right:var(--gxr);scrollbar-width:none;gap:12px}
+  .pan{flex:0 0 85%;scroll-snap-align:start;min-height:400px;cursor:default}
+  .pan .art{opacity:1;transform:none;position:relative;right:auto;top:auto;width:70%;margin-bottom:24px}
+  .acc-nav{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+  .acc-nav .dots{display:flex;gap:6px}
+  .acc-nav .dots i{display:block;height:2px;width:10px;background:var(--borda-clara);transition:.3s}
+  .acc-nav .dots i.on{width:24px;background:var(--azul)}
+  .acc-nav .arrows{display:flex;gap:8px}
+  .acc-nav button{width:48px;height:48px;border:1px solid var(--borda-clara);background:var(--gelo);cursor:pointer;border-radius:0 12px 0 0;color:var(--tinta);font-size:18px}
+}
+
+/* ---------- sobre ---------- */
+.about{background:linear-gradient(180deg,var(--gelo) 0%,var(--gelo) 55%,var(--marinho) 100%);color:var(--tinta)}
+.about .in-wrap{display:grid;grid-template-columns:6fr 6fr;gap:64px;align-items:start}
+.about .h2{font-size:clamp(40px,5.4vw,72px);letter-spacing:-.04em}
+.about .copy{padding-top:52px;display:grid;gap:20px;color:var(--ardosia);font-size:18.5px;max-width:46ch}
+.about .sig{display:flex;align-items:center;gap:14px;margin-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--azul)}
+.about .sig::before{content:"";width:40px;height:1px;background:var(--azul)}
+.about .spacer{height:clamp(80px,12vw,160px)}
+@media (max-width:900px){.about .in-wrap{grid-template-columns:1fr;gap:16px}.about .copy{padding-top:12px}}
+
+/* ---------- CTA ---------- */
+.cta{position:relative;height:200vh;background:var(--abismo)}
+.cta .stick{position:sticky;top:0;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding-block:96px}
+.cta .in-wrap{width:100%;display:grid;justify-items:center;text-align:center;position:relative;z-index:1}
+.cta .mark{width:min(100%,1100px);height:auto;display:block;margin:0 auto -8px;overflow:visible}
+.cta .mark path{fill:none;stroke:var(--azul);stroke-width:32;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:var(--f) 2;stroke-dashoffset:calc(var(--f) - var(--k,1))}
+.cta .mark .guide{stroke:rgba(141,177,255,.12);stroke-width:1;stroke-dasharray:none;stroke-dashoffset:0}
+.cta h2{font-size:clamp(38px,5.6vw,80px);letter-spacing:-.045em;line-height:1.02;max-width:16ch}
+.cta p{margin-top:24px;color:var(--bruma);font-size:clamp(17px,1.6vw,21px)}
+.cta .btn{margin-top:44px;min-height:60px;padding:0 32px;font-size:16.5px;box-shadow:0 0 0 0 rgba(141,177,255,0);transition:background .24s var(--ease),box-shadow .6s var(--ease)}
+.cta.done .btn{box-shadow:0 0 0 6px rgba(47,107,255,.18),0 0 60px rgba(47,107,255,.35)}
+.cta .mail{margin-top:24px;font-family:var(--mono);font-size:12.5px;color:var(--bruma);letter-spacing:.04em}
+@media (max-width:760px){.cta{height:auto}.cta .stick{position:relative;min-height:0;padding-block:112px}.cta .btn{width:100%}}
+
+/* ---------- footer ---------- */
+footer{background:var(--abismo);border-top:1px solid var(--traco);padding-block:64px 40px}
+footer .top{display:grid;grid-template-columns:5fr 2fr 2fr 3fr;gap:40px}
+footer h4{margin:0 0 16px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sinal);font-weight:500}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
+footer ul a{text-decoration:none;color:var(--bruma);transition:color .2s}
+footer ul a:hover{color:var(--fg)}
+footer .cats{margin-top:20px;color:var(--bruma);font-size:14.5px;max-width:36ch}
+footer .base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:64px;padding-top:24px;border-top:1px solid var(--traco);font-family:var(--mono);font-size:11.5px;color:var(--bruma);letter-spacing:.04em}
+@media (max-width:900px){footer .top{grid-template-columns:1fr 1fr}footer .top>div:first-child{grid-column:1/-1}}
+
+/* ---------- painel de contato ---------- */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(5,11,26,.6);opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(100%,520px);background:var(--marinho);border-left:1px solid var(--traco);transform:translateX(102%);transition:transform .55s var(--ease);padding:calc(env(safe-area-inset-top,0px) + 28px) var(--gxr) calc(env(safe-area-inset-bottom,0px) + 28px) 32px;overflow-y:auto;display:flex;flex-direction:column;gap:28px}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .drawer{transform:none}
+.drawer .top{display:flex;justify-content:space-between;align-items:center}
+.drawer h3{font-size:32px;letter-spacing:-.03em;line-height:1.1}
+.drawer form{display:grid;gap:18px}
+.fld{display:grid;gap:8px}
+.fld label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bruma)}
+.fld input,.fld textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--abismo);border:1px solid var(--traco);padding:14px 16px;border-radius:0 12px 0 0;transition:border-color .2s}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:var(--sinal)}
+.fld textarea{min-height:110px;resize:vertical}
+.fld .err{font-size:13.5px;color:#FF9C9C}
+.drawer .note{font-size:13.5px;color:var(--bruma)}
+.sent{display:grid;gap:14px;padding:24px;border:1px solid var(--traco);border-radius:0 var(--r) 0 0}
+.sent .nd{width:14px;height:14px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 6px rgba(60,207,198,.15)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition-duration:.01ms !important}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ep" viewBox="0 0 200 240">
+      <rect x="0" y="0" width="32" height="240"/>
+      <path d="M32 0H140A60 60 0 0 1 200 60V136H32V104H160V72A32 32 0 0 0 128 40H32Z"/>
+      <rect x="32" y="208" width="168" height="32"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="spine" id="spine" aria-hidden="true"><div class="track"></div><div class="fill"></div></div>
+
+<header class="nav" id="nav">
+  <div class="in-wrap">
+    <a class="logo" href="#top" aria-label="Epoch, início"><svg width="20" height="24" fill="#2F6BFF" aria-hidden="true"><use href="#ep"/></svg>Epoch</a>
+    <ul>
+      <li><a href="#atuacao" data-nav="atuacao">Atuação</a></li>
+      <li><a href="#ecossistema" data-nav="ecossistema">Ecossistema</a></li>
+      <li><a href="#como" data-nav="como">Como trabalhamos</a></li>
+      <li><a href="#sobre" data-nav="sobre">Sobre</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:16px">
+      <span class="proto">Protótipo</span>
+      <button class="btn" type="button" data-contact>Fale com a Epoch <span class="ar">→</span></button>
+      <button class="burger" type="button" id="burger" aria-label="Abrir menu" aria-expanded="false"><span class="tri"><i></i><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="prog"></div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <div class="top"><span class="logo"><svg width="20" height="24" fill="#2F6BFF" aria-hidden="true"><use href="#ep"/></svg>Epoch</span><button class="x" type="button" id="menuClose" aria-label="Fechar menu">×</button></div>
+  <a class="it" href="#atuacao">Atuação <span>01</span></a>
+  <a class="it" href="#ecossistema">Ecossistema <span>02</span></a>
+  <a class="it" href="#como">Como trabalhamos <span>03</span></a>
+  <a class="it" href="#sobre">Sobre <span>04</span></a>
+  <button class="btn" type="button" data-contact>Fale com a Epoch <span class="ar">→</span></button>
+</div>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero grid-bg" data-sec>
+  <div class="in-wrap">
+    <div>
+      <div class="eyebrow"><span class="tri"><i></i><i></i><i></i></span>Infraestrutura inteligente para empresas</div>
+      <h1><span class="ln"><span style="--i:0">Inteligência que</span></span><span class="ln"><span style="--i:1">transforma a forma</span></span><span class="ln"><span style="--i:2">como empresas</span></span><span class="ln"><span style="--i:3">operam.</span></span></h1>
+      <p class="lead">A Epoch desenvolve soluções de inteligência artificial, automação e tecnologia para conectar processos, dados e pessoas em operações mais inteligentes.</p>
+      <div class="ctas">
+        <button class="btn" type="button" data-contact>Fale com a Epoch <span class="ar">→</span></button>
+        <a class="btn ghost" href="#posicionamento">Conheça a Epoch</a>
+      </div>
+      <div class="scrollhint"><span class="tri"><i></i><i></i><i></i></span>Role para entrar no sistema</div>
+    </div>
+    <div class="core-wrap" id="coreWrap">
+      <canvas id="core" aria-label="Pessoas, processos, sistemas e dados entram na infraestrutura Epoch e saem como experiências, operações e decisões" role="img"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- POSICIONAMENTO -->
+<section class="sec light pos" id="posicionamento" data-sec data-light>
+  <div class="in-wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow rv"><span class="tri"><i></i><i></i><i></i></span>Posicionamento</div>
+        <h2 class="h2 rv" style="--d:80ms">Tecnologia construída em torno do seu negócio.</h2>
+      </div>
+      <p class="lead rv" style="--d:160ms">Cada empresa tem processos, desafios e oportunidades diferentes. A Epoch projeta soluções que se integram à realidade de cada operação, automatizando tarefas, conectando sistemas e criando novas formas de usar inteligência artificial no dia a dia.</p>
+    </div>
+    <div class="plant" id="plant">
+      <div class="axis"></div>
+      <div class="blk l" style="--w:340px;--dx:-60px;--dy:-30px;--rt:-4;grid-row:1"><span>Atendimento por vários canais</span><span class="dot"></span></div>
+      <div class="blk r" style="--w:300px;--dx:80px;--dy:20px;--rt:5;grid-row:1"><span class="dot"></span><span>Sistema de gestão</span></div>
+      <div class="blk l" style="--w:260px;--dx:-120px;--dy:40px;--rt:6;grid-row:2"><span>Planilhas da equipe</span><span class="dot"></span></div>
+      <div class="blk r" style="--w:360px;--dx:40px;--dy:-50px;--rt:-6;grid-row:2"><span class="dot"></span><span>Documentos e contratos</span></div>
+      <div class="blk l" style="--w:300px;--dx:-30px;--dy:60px;--rt:-3;grid-row:3"><span>Aprovações internas</span><span class="dot"></span></div>
+      <div class="blk r" style="--w:280px;--dx:110px;--dy:30px;--rt:4;grid-row:3"><span class="dot"></span><span>Base de clientes</span></div>
+      <div class="blk l" style="--w:360px;--dx:-90px;--dy:-20px;--rt:3;grid-row:4"><span>Relatórios do mês</span><span class="dot"></span></div>
+      <div class="blk r" style="--w:250px;--dx:60px;--dy:50px;--rt:-5;grid-row:4"><span class="dot"></span><span>Agenda</span></div>
+    </div>
+    <div class="plant-cap"><span>Sua operação, como ela é hoje</span><span>Conectada em torno de um eixo</span></div>
+  </div>
+</section>
+
+<!-- ATUAÇÃO -->
+<section class="cap" id="atuacao" data-sec>
+  <div class="stick">
+    <div class="in-wrap">
+      <div>
+        <div class="eyebrow"><span class="tri"><i></i><i></i><i></i></span>Áreas de atuação</div>
+        <h2 class="h2" style="font-size:clamp(28px,2.8vw,36px);max-width:20ch">Quatro capacidades. Uma mesma infraestrutura.</h2>
+        <ul class="cap-list" id="capList">
+          <span class="bar"></span>
+          <li class="on"><button type="button" data-cap="0"><span class="nm">Inteligência Artificial</span><span class="ds"><span>Soluções capazes de interpretar informações, auxiliar decisões, interagir e executar tarefas.</span></span></button></li>
+          <li><button type="button" data-cap="1"><span class="nm">Automação</span><span class="ds"><span>Processos que deixam de depender de tarefas manuais e passam a funcionar de forma integrada e contínua.</span></span></button></li>
+          <li><button type="button" data-cap="2"><span class="nm">Integrações</span><span class="ds"><span>Conexão entre sistemas, plataformas, canais e dados para criar operações mais eficientes.</span></span></button></li>
+          <li><button type="button" data-cap="3"><span class="nm">Software &amp; Dados</span><span class="ds"><span>Aplicações, plataformas e estruturas digitais desenvolvidas para transformar informação em operação.</span></span></button></li>
+        </ul>
+        <div class="cap-count" id="capCount">01 / 04</div>
+        <div class="cap-tabs" id="capTabs" role="tablist" aria-label="Capacidades">
+          <button type="button" class="on" data-cap="0">Inteligência Artificial</button>
+          <button type="button" data-cap="1">Automação</button>
+          <button type="button" data-cap="2">Integrações</button>
+          <button type="button" data-cap="3">Software &amp; Dados</button>
+        </div>
+      </div>
+      <div>
+        <div class="cap-viz" id="capViz">
+          <svg viewBox="0 0 480 480" aria-hidden="true">
+            <defs><pattern id="cg" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="rgba(141,177,255,.12)"/></pattern></defs>
+            <rect width="480" height="480" fill="url(#cg)"/>
+            <!-- estado 0: IA -->
+            <g class="st on" data-st="0">
+              <g fill="#8DB1FF">
+                <circle cx="70" cy="120" r="3"/><circle cx="110" cy="80" r="2.5"/><circle cx="56" cy="210" r="3.5"/><circle cx="120" cy="170" r="2"/><circle cx="84" cy="300" r="3"/><circle cx="130" cy="350" r="2.5"/><circle cx="60" cy="390" r="2"/><circle cx="140" cy="260" r="3"/>
+              </g>
+              <g stroke="#2F6BFF" stroke-width="1" opacity=".55" fill="none">
+                <path d="M70 120 Q150 150 180 220"/><path d="M110 80 Q170 140 180 225"/><path d="M56 210 Q130 220 180 235"/><path d="M120 170 Q160 200 180 230"/><path d="M84 300 Q150 270 180 250"/><path d="M130 350 Q170 300 180 255"/><path d="M60 390 Q140 320 180 260"/><path d="M140 260 L180 245"/>
+              </g>
+              <path d="M300 240 H430" stroke="#8DB1FF" stroke-width="2" class="flowline"/>
+              <g fill="#8DB1FF"><circle cx="340" cy="240" r="4"/><circle cx="380" cy="240" r="4"/><circle cx="420" cy="240" r="4"/></g>
+              <text x="440" y="226" text-anchor="end" fill="#9DAAC4" font-family="Geist Mono, monospace" font-size="11">AÇÃO</text>
+            </g>
+            <!-- estado 1: Automação -->
+            <g class="st" data-st="1">
+              <rect id="loopP" x="80" y="80" width="320" height="320" rx="0" fill="none" stroke="#1F3563"/>
+              <path d="M80 80H400V400H80Z" fill="none" stroke="#2F6BFF" stroke-width="1.5" stroke-dasharray="4 10" class="flow"/>
+              <g fill="#050B1A" stroke="#8DB1FF" stroke-width="1.5"><rect x="72" y="72" width="16" height="16"/><rect x="392" y="72" width="16" height="16"/><rect x="392" y="392" width="16" height="16"/><rect x="72" y="392" width="16" height="16"/></g>
+              <g fill="#8DB1FF" class="movers">
+                <circle r="5"><animateMotion dur="6s" repeatCount="indefinite" path="M80 80H400V400H80Z"/></circle>
+                <circle r="5"><animateMotion dur="6s" begin="-2s" repeatCount="indefinite" path="M80 80H400V400H80Z"/></circle>
+                <circle r="5"><animateMotion dur="6s" begin="-4s" repeatCount="indefinite" path="M80 80H400V400H80Z"/></circle>
+              </g>
+              <g stroke="#2F6BFF" stroke-width="1" opacity=".6"><line x1="240" y1="80" x2="240" y2="180"/><line x1="240" y1="300" x2="240" y2="400"/><line x1="80" y1="240" x2="180" y2="240"/><line x1="300" y1="240" x2="400" y2="240"/></g>
+            </g>
+            <!-- estado 2: Integrações -->
+            <g class="st" data-st="2">
+              <g stroke="#2F6BFF" stroke-width="1.2" fill="none" opacity=".8">
+                <path d="M240 60 Q240 240 396 330"/><path d="M84 150 Q240 240 396 150"/><path d="M84 330 Q240 240 240 420"/><path d="M240 60 L240 180"/><path d="M84 150 L180 210"/><path d="M396 150 L300 210"/><path d="M84 330 L180 270"/><path d="M396 330 L300 270"/><path d="M240 420 L240 300"/>
+              </g>
+              <g font-family="Geist Mono, monospace" font-size="10.5" fill="#9DAAC4" text-anchor="middle">
+                <g><rect x="200" y="36" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="240" y="54">SISTEMA</text></g>
+                <g><rect x="44" y="136" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="84" y="154">CANAL</text></g>
+                <g><rect x="356" y="136" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="396" y="154">PLATAFORMA</text></g>
+                <g><rect x="44" y="316" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="84" y="334">PLANILHA</text></g>
+                <g><rect x="356" y="316" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="396" y="334">APP</text></g>
+                <g><rect x="200" y="406" width="80" height="28" fill="#12244A" stroke="#8DB1FF"/><text x="240" y="424">BASE</text></g>
+              </g>
+            </g>
+            <!-- estado 3: Software & Dados -->
+            <g class="st" data-st="3">
+              <g font-family="Geist Mono, monospace" font-size="10.5" fill="#9DAAC4">
+                <rect x="110" y="70" width="260" height="34" fill="#12244A" stroke="#8DB1FF"/><text x="124" y="91">INTERFACE</text>
+                <rect x="96" y="116" width="288" height="34" fill="#12244A" stroke="#2F6BFF" opacity=".9"/><text x="110" y="137">REGRAS DO NEGÓCIO</text>
+                <rect x="96" y="330" width="288" height="34" fill="#12244A" stroke="#2F6BFF"/><text x="110" y="351">INTEGRAÇÕES</text>
+                <rect x="80" y="376" width="320" height="34" fill="#2F6BFF"/><text x="94" y="397" fill="#fff">DADOS</text>
+              </g>
+              <g stroke="#2F6BFF" stroke-width="1"><line x1="240" y1="150" x2="240" y2="180"/><line x1="240" y1="300" x2="240" y2="330"/></g>
+            </g>
+            <!-- núcleo comum -->
+            <path d="M180 180H272A28 28 0 0 1 300 208V300H180Z" fill="#12244A" stroke="#8DB1FF" stroke-width="1.5"/>
+            <use href="#ep" x="222" y="216" width="36" height="44" fill="#2F6BFF"/>
+          </svg>
+          <span class="tag" id="capTag">Interpreta · decide · executa</span>
+        </div>
+        <p class="cap-mdesc" id="capMdesc" style="margin-top:20px"><b>Inteligência Artificial</b>Soluções capazes de interpretar informações, auxiliar decisões, interagir e executar tarefas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECOSSISTEMA -->
+<section class="sec abyss eco grid-bg" id="ecossistema" data-sec>
+  <div class="in-wrap">
+    <div class="head">
+      <div class="eyebrow rv"><span class="tri"><i></i><i></i><i></i></span>Ecossistema Epoch</div>
+      <h2 class="h2 rv" style="--d:80ms;max-width:18ch">Uma camada inteligente entre todas as partes da operação.</h2>
+      <p class="lead rv" style="--d:160ms">Da conversa com o cliente ao relatório da diretoria, a Epoch conecta as áreas que hoje funcionam separadas.</p>
+    </div>
+    <div class="eco-map" id="ecoMap">
+      <svg viewBox="0 0 1000 640" role="group" aria-label="Mapa do ecossistema Epoch">
+        <defs><radialGradient id="eg"><stop offset="0" stop-color="#2F6BFF" stop-opacity=".25"/><stop offset="1" stop-color="#2F6BFF" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="500" cy="320" r="170" fill="url(#eg)"/>
+        <g class="orbit"><circle cx="500" cy="320" r="270" fill="none" stroke="#1F3563"/><circle cx="500" cy="50" r="3" fill="#2F6BFF"/><circle cx="500" cy="590" r="3" fill="#2F6BFF"/></g>
+        <circle cx="500" cy="320" r="150" fill="none" stroke="#12244A" stroke-dasharray="2 6"/>
+        <line x1="160" y1="320" x2="840" y2="320" stroke="#1F3563" stroke-dasharray="2 6"/>
+        <text x="160" y="306" fill="#9DAAC4" font-family="Geist Mono, monospace" font-size="11" letter-spacing="1.2">RELAÇÃO COM CLIENTES ↑</text>
+        <text x="160" y="344" fill="#9DAAC4" font-family="Geist Mono, monospace" font-size="11" letter-spacing="1.2">OPERAÇÃO INTERNA ↓</text>
+        <g id="ecoLines"></g>
+        <path d="M444 262H530A26 26 0 0 1 556 288V378H444Z" fill="#12244A" stroke="#8DB1FF" stroke-width="1.5"/>
+        <use href="#ep" x="482" y="290" width="36" height="44" fill="#2F6BFF"/>
+        <text x="500" y="360" text-anchor="middle" fill="#E9EEF8" font-family="Geist Mono, monospace" font-size="11" letter-spacing="2">EPOCH</text>
+        <g id="ecoAreas"></g>
+      </svg>
+    </div>
+    <div class="eco-note" id="ecoNote" aria-live="polite"><span class="k">Passe o cursor ou toque em uma área</span><span class="v">Cada ponto é uma parte da empresa que pode ganhar inteligência.</span></div>
+    <div class="eco-tree" id="ecoTree">
+      <span class="center"><svg width="14" height="17" fill="#2F6BFF" aria-hidden="true"><use href="#ep"/></svg>EPOCH</span>
+    </div>
+  </div>
+</section>
+
+<!-- COMO TRABALHAMOS -->
+<section class="sec light how" id="como" data-sec data-light>
+  <div class="in-wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow rv"><span class="tri"><i></i><i></i><i></i></span>Como trabalhamos</div>
+        <h2 class="h2 rv" style="--d:80ms">Do diagnóstico à evolução contínua.</h2>
+      </div>
+      <p class="lead rv" style="--d:160ms">A Epoch não entrega um software pronto de prateleira. Cada projeto passa por diagnóstico, arquitetura, implementação e acompanhamento.</p>
+    </div>
+    <div class="steps" id="steps">
+      <div class="rail"><i></i></div>
+      <div class="step"><span class="nd"></span><span class="n">01</span><h3>Entendemos</h3><p>Mapeamos a operação, processos e oportunidades.</p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F6BFF" stroke-width="1.5" aria-hidden="true"><circle cx="28" cy="28" r="16"/><path d="M40 40l14 14"/><path d="M20 28h16M28 20v16" stroke-opacity=".5"/></svg></div>
+      <div class="step"><span class="nd"></span><span class="n">02</span><h3>Projetamos</h3><p>Desenhamos uma arquitetura tecnológica adequada à realidade da empresa.</p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F6BFF" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="52" height="52" stroke-opacity=".4"/><path d="M6 24h52M24 24v34M24 42h34"/></svg></div>
+      <div class="step"><span class="nd"></span><span class="n">03</span><h3>Construímos</h3><p>Desenvolvemos e integramos as soluções necessárias.</p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F6BFF" stroke-width="1.5" aria-hidden="true"><rect x="6" y="38" width="52" height="18"/><rect x="14" y="20" width="36" height="14"/><path d="M22 6h20a6 6 0 0 1 6 6v4H22z"/></svg></div>
+      <div class="step"><span class="nd"></span><span class="n">04</span><h3>Evoluímos</h3><p>Acompanhamos a operação e ampliamos a infraestrutura conforme o negócio cresce.</p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#2F6BFF" stroke-width="1.5" aria-hidden="true"><path d="M52 32a20 20 0 1 1-6-14.2"/><path d="M48 8v10H38"/></svg></div>
+    </div>
+    <div class="loop" id="loop">
+      <svg viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d="M880 0 V30 Q880 50 860 50 H30 Q10 50 10 30 V0" fill="none" stroke="#2F6BFF" stroke-width="1.5" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+      <span class="lbl">↺ A evolução volta ao entendimento</span>
+    </div>
+    <div class="loop-m">↺ E o ciclo recomeça conforme a empresa cresce</div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="mani" id="manifesto" data-sec>
+  <div class="stick">
+    <svg class="lines" id="maniLines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="#2F6BFF" stroke-width="1.2" vector-effect="non-scaling-stroke"><path/><path/><path/><path/></g>
+    </svg>
+    <div class="in-wrap">
+      <div class="eyebrow" style="margin-bottom:40px"><span class="tri"><i></i><i></i><i></i></span>Manifesto</div>
+      <h2 id="maniH"><span class="w"><span>Não acreditamos</span></span><span class="w"><span>em tecnologia</span></span><span class="w"><span class="iso">isolada.</span></span></h2>
+      <p id="maniP">Criamos ecossistemas em que inteligência artificial, automações, sistemas e dados trabalham juntos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- POSSIBILIDADES -->
+<section class="sec light poss" id="possibilidades" data-sec data-light>
+  <div class="in-wrap">
+    <div class="head">
+      <div class="eyebrow rv"><span class="tri"><i></i><i></i><i></i></span>Possibilidades</div>
+      <h2 class="h2 rv" style="--d:80ms;max-width:16ch">Uma infraestrutura. Diferentes possibilidades.</h2>
+    </div>
+    <div class="acc" id="acc">
+      <button type="button" class="pan on" data-i="0">
+        <div class="art"><svg viewBox="0 0 300 180" aria-hidden="true"><rect x="0" y="20" width="150" height="36" fill="#EEF2F9" stroke="#C6D1E4"/><rect x="60" y="70" width="150" height="36" fill="#2F6BFF"/><path d="M210 88 H262" stroke="#2F6BFF" stroke-width="1.5" stroke-dasharray="4 6"/><path d="M262 66H282A18 18 0 0 1 300 84V110H262Z" fill="#fff" stroke="#2F6BFF" stroke-width="1.5"/><circle cx="281" cy="92" r="5" fill="#2F6BFF"/><rect x="12" y="34" width="90" height="8" fill="#C6D1E4"/><rect x="72" y="84" width="110" height="8" fill="#fff" opacity=".7"/><rect x="0" y="124" width="120" height="36" fill="#EEF2F9" stroke="#C6D1E4"/><rect x="12" y="138" width="70" height="8" fill="#C6D1E4"/></svg></div>
+        <span class="k">01</span>
+        <div><h3>Experiências inteligentes</h3><p>Atendimento, comunicação e interação com clientes.</p></div>
+      </button>
+      <button type="button" class="pan" data-i="1">
+        <div class="art"><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M0 90H300" stroke="#C6D1E4"/><path d="M0 90H200" stroke="#2F6BFF" stroke-width="1.5"/><g fill="#fff" stroke="#2F6BFF" stroke-width="1.5"><rect x="20" y="70" width="40" height="40"/><rect x="100" y="70" width="40" height="40"/><rect x="180" y="70" width="40" height="40"/></g><rect x="260" y="70" width="40" height="40" fill="#fff" stroke="#C6D1E4"/><path d="M110 36h20l8 8v22h-28z" fill="#2F6BFF"/><g fill="#2F6BFF"><circle cx="40" cy="90" r="4"/><circle cx="120" cy="90" r="4"/><circle cx="200" cy="90" r="4"/></g><text x="0" y="150" font-family="Geist Mono, monospace" font-size="10" fill="#5A6A86">RECEBE · VALIDA · ENCAMINHA · ARQUIVA</text></svg></div>
+        <span class="k">02</span>
+        <div><h3>Operações automatizadas</h3><p>Fluxos, documentos, tarefas e processos internos.</p></div>
+      </button>
+      <button type="button" class="pan" data-i="2">
+        <div class="art"><svg viewBox="0 0 300 180" aria-hidden="true"><g stroke="#E1E7F1"><line x1="0" y1="40" x2="300" y2="40"/><line x1="0" y1="90" x2="300" y2="90"/><line x1="0" y1="140" x2="300" y2="140"/></g><g fill="#9FB0CF"><circle cx="20" cy="130" r="3"/><circle cx="48" cy="112" r="3"/><circle cx="70" cy="138" r="3"/><circle cx="96" cy="100" r="3"/><circle cx="128" cy="110" r="3"/><circle cx="150" cy="82" r="3"/><circle cx="182" cy="92" r="3"/><circle cx="206" cy="62" r="3"/><circle cx="238" cy="70" r="3"/><circle cx="262" cy="44" r="3"/></g><path d="M10 140 C 90 118, 170 92, 290 36" fill="none" stroke="#2F6BFF" stroke-width="2"/><circle cx="290" cy="36" r="6" fill="#2F6BFF"/></svg></div>
+        <span class="k">03</span>
+        <div><h3>Decisões orientadas por dados</h3><p>Informações organizadas para acompanhar desempenho e apoiar decisões.</p></div>
+      </button>
+    </div>
+    <div class="acc-nav" aria-label="Navegar pelas possibilidades">
+      <div class="dots" id="accDots"><i class="on"></i><i></i><i></i></div>
+      <div class="arrows"><button type="button" id="accPrev" aria-label="Anterior">←</button><button type="button" id="accNext" aria-label="Próxima">→</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="sec about" id="sobre" data-sec data-light>
+  <div class="in-wrap">
+    <div>
+      <div class="eyebrow rv" style="color:var(--azul)"><span class="tri"><i></i><i></i><i></i></span>Sobre a Epoch</div>
+      <h2 class="h2 rv" style="--d:80ms">Construímos o que vem depois.</h2>
+    </div>
+    <div class="copy rv" style="--d:160ms">
+      <p>A Epoch nasce para aproximar empresas das possibilidades reais da inteligência artificial.</p>
+      <p>Unimos tecnologia, automação e desenvolvimento para transformar processos complexos em estruturas mais simples, conectadas e inteligentes.</p>
+      <span class="sig">Epoch</span>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contato" data-sec>
+  <div class="stick">
+    <div class="in-wrap">
+      <svg class="mark" id="ctaMark" viewBox="-560 -80 1320 420" aria-hidden="true">
+        <line class="guide" x1="-560" y1="16" x2="760" y2="16"/><line class="guide" x1="-560" y1="120" x2="760" y2="120"/><line class="guide" x1="-560" y1="224" x2="760" y2="224"/>
+        <path pathLength="1" style="--f:.706" d="M16 340 V0"/>
+        <path pathLength="1" style="--f:.413" d="M-560 16 H140 A44 44 0 0 1 184 60 V120 H32"/>
+        <path pathLength="1" style="--f:.263" d="M760 224 H0"/>
+      </svg>
+      <h2>Existe uma forma mais inteligente de operar.</h2>
+      <p>Vamos descobrir como ela pode funcionar na sua empresa.</p>
+      <button class="btn" type="button" data-contact>Conversar com a Epoch <span class="ar">→</span></button>
+      <span class="mail">contato · e-mail a definir</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in-wrap">
+    <div class="top">
+      <div>
+        <a class="logo" href="#top"><svg width="20" height="24" fill="#2F6BFF" aria-hidden="true"><use href="#ep"/></svg>Epoch</a>
+        <p class="cats">Inteligência Artificial · Automação · Software · Integrações</p>
+      </div>
+      <div><h4>Epoch</h4><ul><li><a href="#atuacao">Atuação</a></li><li><a href="#ecossistema">Ecossistema</a></li><li><a href="#como">Como trabalhamos</a></li><li><a href="#sobre">Sobre</a></li></ul></div>
+      <div><h4>Institucional</h4><ul><li><a href="#top">Privacidade</a></li><li><a href="#top">Termos</a></li></ul></div>
+      <div><h4>Contato</h4><ul><li><a href="#contato">Conversar com a Epoch</a></li><li><span style="color:var(--bruma)">LinkedIn · a definir</span></li></ul></div>
+    </div>
+    <div class="base"><span>© 2026 Epoch</span><span>Protótipo de conceito · Linha Epoch · v0.1</span></div>
+  </div>
+</footer>
+
+<div id="contactRoot">
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+    <div class="top"><span class="eyebrow"><span class="tri"><i></i><i></i><i></i></span>Contato</span><button class="x" type="button" id="dClose" aria-label="Fechar">×</button></div>
+    <h3 id="dTitle">Conte um pouco sobre a sua operação.</h3>
+    <form id="cForm" novalidate>
+      <div class="fld"><label for="f-nome">Nome</label><input id="f-nome" name="nome" autocomplete="name" required><span class="err" hidden>Informe seu nome.</span></div>
+      <div class="fld"><label for="f-emp">Empresa</label><input id="f-emp" name="empresa" autocomplete="organization" required><span class="err" hidden>Informe o nome da empresa.</span></div>
+      <div class="fld"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" required><span class="err" hidden>Use um e-mail válido, como nome@empresa.com.br.</span></div>
+      <div class="fld"><label for="f-ctx">O que você gostaria de melhorar? (opcional)</label><textarea id="f-ctx" name="contexto"></textarea></div>
+      <button class="btn" type="submit">Enviar <span class="ar">→</span></button>
+      <p class="note">Este é um protótipo. Nenhuma informação é enviada.</p>
+    </form>
+    <div class="sent" id="cSent" hidden><span class="nd"></span><h3 style="font-size:24px">Formulário validado.</h3><p class="note">No site real, a mensagem seria enviada para a equipe da Epoch. Neste protótipo, nada foi enviado.</p><button class="btn ghost" type="button" id="cAgain">Voltar</button></div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  const d=document, root=d.documentElement;
+  root.classList.add('js');
+  const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const ease=t=>1-Math.pow(1-t,3);
+
+  /* ---------------- Núcleo (canvas do hero) ---------------- */
+  const cv=d.getElementById('core'), wrap=d.getElementById('coreWrap'), ctx=cv.getContext('2d');
+  const IN=['Pessoas','Processos','Sistemas','Dados'], OUT=['Experiências','Operações','Decisões'];
+  let W=0,H=0,DPR=1,vertical=false,lanesIn=[],lanesOut=[],core={},packets=[],t0=performance.now(),mx=.5,my=.5,hl=-1,running=true,pulse=0;
+  function bez(p0,p1,p2,p3,n){const pts=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;pts.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return pts}
+  function line(a,b,n){const pts=[];for(let i=0;i<=n;i++){const t=i/n;pts.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}return pts}
+  function build(){
+    const r=wrap.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    vertical=innerWidth<=900;
+    const U=vertical?H:W, V=vertical?W:H; // U ao longo do fluxo, V transversal
+    const map=p=>vertical?[p[1],p[0]]:p;
+    const s=Math.min(U,V)*(vertical?.24:.25);
+    const cu=U*.5, cv_=V*.5;
+    core={u:cu,v:cv_,s};
+    const gap=V*(vertical?.2:.16);
+    lanesIn=IN.map((lab,i)=>{
+      const v0=cv_+(i-1.5)*gap, ve=cv_+(i-1.5)*s*.2;
+      const a=[U*(vertical?.09:.02),v0], b=[cu-s*1.25,v0], e=[cu-s/2,ve];
+      const pts=line(a,b,24).concat(bez(b,[cu-s*.9,v0],[cu-s*.8,ve],e,24).slice(1));
+      return {lab,pts:pts.map(map),labPos:map([U*.02,v0-12])};
+    });
+    const og=V*(vertical?.27:.2);
+    lanesOut=OUT.map((lab,j)=>{
+      const v0=cv_+(j-1)*s*.25, ve=cv_+(j-1)*og;
+      const a=[cu+s/2,v0], b=[cu+s*1.2,ve], e=[U*(vertical?.86:.8),ve];
+      const pts=bez(a,[cu+s*.85,v0],[cu+s*.85,ve],b,24).concat(line(b,e,20).slice(1));
+      return {lab,pts:pts.map(map),end:map(e)};
+    });
+    core.map=map;
+  }
+  function pathLen(pts){let L=[0];for(let i=1;i<pts.length;i++){L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}return L}
+  function at(pts,t){const i=Math.min(pts.length-2,Math.floor(t*(pts.length-1)));const f=t*(pts.length-1)-i;return [lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)]}
+  function strokePart(pts,frac){if(frac<=0)return;ctx.beginPath();const n=Math.max(2,Math.floor(pts.length*frac));ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke()}
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath()}
+  function epMark(x,y,h){const k=h/240;ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#2F6BFF';ctx.fillRect(0,0,32,240);ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(140,0);ctx.arc(140,60,60,-Math.PI/2,0);ctx.lineTo(200,136);ctx.lineTo(32,136);ctx.lineTo(32,104);ctx.lineTo(160,104);ctx.lineTo(160,72);ctx.arc(128,72,32,0,-Math.PI/2,true);ctx.lineTo(32,40);ctx.closePath();ctx.fill();ctx.fillRect(32,208,168,32);ctx.restore()}
+  function spawn(){const i=Math.floor(Math.random()*4);packets.push({lane:i,out:false,t:0,sp:.0025+Math.random()*.0015})}
+  function draw(now){
+    const el=(now-t0)/1400, intro=RM?1:ease(clamp(el));
+    ctx.clearRect(0,0,W,H);
+    ctx.save();
+    if(!RM&&!vertical)ctx.translate((mx-.5)*10,(my-.5)*8);
+    ctx.lineWidth=1.2;ctx.font='500 11px "Geist Mono", ui-monospace, monospace';ctx.textBaseline='alphabetic';
+    lanesIn.forEach((l,i)=>{
+      const on=hl===-1||hl===i;
+      ctx.strokeStyle=on?'rgba(47,107,255,.85)':'rgba(47,107,255,.22)';
+      strokePart(l.pts,clamp(intro*1.2-i*.05));
+      ctx.fillStyle=on?'rgba(233,238,248,.92)':'rgba(157,170,196,.45)';
+      ctx.globalAlpha=intro;
+      if(vertical){ctx.save();ctx.textAlign='center';ctx.fillText(l.lab.toUpperCase(),l.pts[0][0],l.pts[0][1]-6);ctx.restore()}
+      else ctx.fillText(l.lab.toUpperCase(),l.labPos[0],l.labPos[1]);
+      ctx.globalAlpha=1;
+      const p=l.pts[0];ctx.fillStyle='#050B1A';ctx.strokeStyle=on?'#8DB1FF':'rgba(141,177,255,.35)';ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fill();ctx.stroke();
+    });
+    const oi=clamp((intro-.55)/.45);
+    lanesOut.forEach((l,j)=>{
+      ctx.strokeStyle='rgba(141,177,255,.6)';strokePart(l.pts,oi);
+      if(oi>.98){
+        const e=l.end, cw=vertical?88:104, ch=30;
+        const x=vertical?e[0]-cw/2:e[0], y=vertical?e[1]:e[1]-ch/2;
+        rr(x,y,cw,ch,10);ctx.fillStyle='#12244A';ctx.fill();ctx.strokeStyle='rgba(141,177,255,.55)';ctx.stroke();
+        ctx.fillStyle='#E9EEF8';ctx.textAlign='center';ctx.fillText(l.lab.toUpperCase(),x+cw/2,y+19);ctx.textAlign='left';
+      }
+    });
+    // núcleo
+    const c=core.map([core.u,core.v]), s=core.s*(.85+.15*intro);
+    const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],s*1.6);g.addColorStop(0,'rgba(47,107,255,'+(.22+pulse*.18)+')');g.addColorStop(1,'rgba(47,107,255,0)');
+    ctx.fillStyle=g;ctx.fillRect(c[0]-s*2,c[1]-s*2,s*4,s*4);
+    rr(c[0]-s/2,c[1]-s/2,s,s,s*.22);ctx.fillStyle='#0E1D3D';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(141,177,255,'+(.6+pulse*.4)+')';ctx.stroke();
+    epMark(c[0]-s*.17,c[1]-s*.24,s*.48);
+    ctx.lineWidth=1.2;
+    // pacotes
+    if(!RM){
+      for(const p of packets){
+        const L=p.out?lanesOut[p.lane]:lanesIn[p.lane];
+        const q=at(L.pts,clamp(p.t));
+        ctx.fillStyle=p.out?'#E9EEF8':'#8DB1FF';ctx.beginPath();ctx.arc(q[0],q[1],2.6,0,7);ctx.fill();
+        ctx.fillStyle='rgba(141,177,255,.18)';ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fill();
+      }
+    }else{
+      lanesIn.forEach((l,i)=>{const q=at(l.pts,.35+i*.1);ctx.fillStyle='#8DB1FF';ctx.beginPath();ctx.arc(q[0],q[1],2.6,0,7);ctx.fill()});
+    }
+    ctx.restore();
+  }
+  let last=performance.now(),acc=0;
+  function tick(now){
+    if(!running){return}
+    const dt=Math.min(50,now-last);last=now;acc+=dt;
+    if(now-t0>1200&&acc>(vertical?900:520)){acc=0;if(packets.length<14)spawn()}
+    for(const p of packets){p.t+=p.sp*dt/16;if(p.t>=1&&!p.out){p.out=true;p.t=0;p.lane=Math.floor(Math.random()*3);pulse=1}}
+    packets=packets.filter(p=>!(p.out&&p.t>=1));
+    pulse*=.94;
+    draw(now);
+    requestAnimationFrame(tick);
+  }
+  build();
+  if(RM){draw(performance.now())}else{requestAnimationFrame(tick)}
+  window.addEventListener('resize',()=>{build();if(RM)draw(performance.now())});
+  if(d.fonts&&d.fonts.ready)d.fonts.ready.then(()=>{if(RM)draw(performance.now())});
+  wrap.addEventListener('pointermove',e=>{const r=wrap.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;
+    let best=-1,bd=1e9;const px=e.clientX-r.left,py=e.clientY-r.top;
+    lanesIn.forEach((l,i)=>{for(let k=0;k<l.pts.length;k+=3){const dd=Math.hypot(l.pts[k][0]-px,l.pts[k][1]-py);if(dd<bd){bd=dd;best=i}}});
+    hl=bd<28?best:-1; if(RM)draw(performance.now());});
+  wrap.addEventListener('pointerleave',()=>{hl=-1;mx=.5;my=.5;if(RM)draw(performance.now())});
+  if('IntersectionObserver' in window&&!RM){new IntersectionObserver(es=>{es.forEach(e=>{const was=running;running=e.isIntersecting;if(running&&!was){last=performance.now();requestAnimationFrame(tick)}})}).observe(wrap)}
+
+  /* ---------------- reveals ---------------- */
+  const rvs=d.querySelectorAll('.rv');
+  if('IntersectionObserver' in window&&!RM){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+    rvs.forEach(r=>{if(r.getBoundingClientRect().top>innerHeight)io.observe(r)});
+  }
+
+  /* ---------------- ecossistema ---------------- */
+  const AREAS=[
+    ['Atendimento','Respostas consistentes em qualquer canal, a qualquer hora.',0],
+    ['Comercial','Oportunidades acompanhadas no tempo certo, sem se perder no caminho.',0],
+    ['Experiência do cliente','Cada contato reconhece o histórico de quem está do outro lado.',0],
+    ['Agendamentos','Agendas que se organizam, confirmam e remarcam com menos esforço.',0],
+    ['Comunicação','A mensagem certa no momento certo, sem disparo manual.',0],
+    ['Operações','Rotinas que acontecem no tempo certo, com menos intervenção manual.',1],
+    ['Documentos','Documentos lidos, classificados e encaminhados para quem precisa.',1],
+    ['Dados','Informação espalhada vira uma base confiável e fácil de consultar.',1],
+    ['Gestão','Visão clara do que acontece, para decidir com mais segurança.',1],
+    ['Processos internos','Aprovações e etapas que fluem sem retrabalho.',1]
+  ];
+  const NS='http://www.w3.org/2000/svg', cx=500, cy=320, R=270;
+  const linesG=d.getElementById('ecoLines'), areasG=d.getElementById('ecoAreas'), note=d.getElementById('ecoNote'), map=d.getElementById('ecoMap');
+  const angTop=[-160,-125,-90,-55,-20], angBot=[160,125,90,55,20];
+  const lineEls=[];
+  AREAS.forEach((a,i)=>{
+    const ang=(a[2]===0?angTop[i]:angBot[i-5])*Math.PI/180;
+    const x=cx+Math.cos(ang)*R, y=cy+Math.sin(ang)*R;
+    const ln=d.createElementNS(NS,'line');ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);ln.setAttribute('x2',x);ln.setAttribute('y2',y);ln.setAttribute('pathLength','1');ln.setAttribute('class','ln');ln.style.transitionDelay=(i*60)+'ms';
+    linesG.appendChild(ln);lineEls.push(ln);
+    const g=d.createElementNS(NS,'g');g.setAttribute('class','area');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',a[0]+': '+a[1]);
+    const c=d.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','7');
+    const hit=d.createElementNS(NS,'circle');hit.setAttribute('cx',x);hit.setAttribute('cy',y);hit.setAttribute('r','26');hit.setAttribute('fill','transparent');hit.style.stroke='none';
+    const t=d.createElementNS(NS,'text');const right=Math.cos(ang)>0.2,left=Math.cos(ang)<-0.2;
+    t.setAttribute('x',x+(right?18:left?-18:0));t.setAttribute('y',y+(a[2]===0?(left||right?5:-18):(left||right?5:30)));t.setAttribute('text-anchor',right?'start':left?'end':'middle');t.textContent=a[0];
+    g.append(hit,c,t);areasG.appendChild(g);
+    const on=()=>{map.classList.add('hov');lineEls.forEach(l=>l.classList.remove('on'));areasG.querySelectorAll('.area').forEach(n=>n.classList.remove('on'));ln.classList.add('on');g.classList.add('on');note.innerHTML='<span class="k">'+a[0]+'</span><span class="v">'+a[1]+'</span>'};
+    const off=()=>{map.classList.remove('hov');ln.classList.remove('on');g.classList.remove('on')};
+    g.addEventListener('pointerenter',on);g.addEventListener('focus',on);g.addEventListener('pointerleave',off);g.addEventListener('blur',off);g.addEventListener('click',on);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();on()}});
+  });
+  // árvore mobile
+  const tree=d.getElementById('ecoTree');
+  [['Relação com clientes',0],['Operação interna',1]].forEach(([h,grp])=>{
+    const box=d.createElement('div');const hh=d.createElement('h3');hh.textContent=h;const ul=d.createElement('ul');
+    AREAS.filter(a=>a[2]===grp).forEach(a=>{const li=d.createElement('li');li.innerHTML='<b>'+a[0]+'</b><span>'+a[1]+'</span>';ul.appendChild(li)});
+    box.append(hh,ul);tree.appendChild(box);
+  });
+
+  /* ---------------- atuação ---------------- */
+  const capLis=[...d.querySelectorAll('#capList li')], capTabs=[...d.querySelectorAll('#capTabs button')], sts=[...d.querySelectorAll('#capViz .st')];
+  const capTag=d.getElementById('capTag'), capCount=d.getElementById('capCount'), capM=d.getElementById('capMdesc'), capSec=d.getElementById('atuacao'), capList=d.getElementById('capList');
+  const TAGS=['Interpreta · decide · executa','Contínuo, sem etapa manual','Tudo conversa com tudo','Informação vira operação'];
+  const NAMES=['Inteligência Artificial','Automação','Integrações','Software & Dados'];
+  const DESCS=[...d.querySelectorAll('#capList .ds span')].map(s=>s.textContent);
+  let capIdx=0;
+  function setCap(i){if(i===capIdx&&sts[i].classList.contains('on'))return;capIdx=i;
+    capLis.forEach((l,k)=>l.classList.toggle('on',k===i));capTabs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
+    sts.forEach((s,k)=>s.classList.toggle('on',k===i));capTag.textContent=TAGS[i];capCount.textContent='0'+(i+1)+' / 04';
+    capM.innerHTML='<b>'+NAMES[i].replace('&','&amp;')+'</b>'+DESCS[i];}
+  const stickyCap=()=>getComputedStyle(capSec).height!=='auto'&&innerWidth>900;
+  capLis.forEach((l,i)=>l.querySelector('button').addEventListener('click',()=>{
+    if(stickyCap()){const top=capSec.offsetTop+(capSec.offsetHeight-innerHeight)*((i+.5)/4);scrollTo({top,behavior:RM?'auto':'smooth'})}else setCap(i)}));
+  capTabs.forEach((b,i)=>b.addEventListener('click',()=>setCap(i)));
+  d.getElementById('capTabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(capIdx+(e.key==='ArrowRight'?1:3))%4;setCap(n);capTabs[n].focus();capTabs[n].scrollIntoView({block:'nearest',inline:'nearest'})}});
+  if(RM)d.querySelectorAll('.movers').forEach(m=>m.remove());
+
+  /* ---------------- possibilidades ---------------- */
+  const pans=[...d.querySelectorAll('.pan')], dots=[...d.querySelectorAll('#accDots i')], accEl=d.getElementById('acc');
+  const isCarousel=()=>innerWidth<=900;
+  function setPan(i){pans.forEach((p,k)=>{p.classList.toggle('on',k===i);p.setAttribute('aria-expanded',k===i)});dots.forEach((x,k)=>x.classList.toggle('on',k===i))}
+  pans.forEach((p,i)=>{p.addEventListener('pointerenter',()=>{if(!isCarousel())setPan(i)});p.addEventListener('focus',()=>{if(!isCarousel())setPan(i)});p.addEventListener('click',()=>{if(!isCarousel())setPan(i)})});
+  let curPan=0;
+  accEl.addEventListener('scroll',()=>{if(!isCarousel())return;const w=pans[0].offsetWidth+12;curPan=Math.round(accEl.scrollLeft/w);dots.forEach((x,k)=>x.classList.toggle('on',k===curPan))},{passive:true});
+  const goPan=i=>{curPan=clamp(i,0,2);pans[curPan].scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest',inline:'start'})};
+  d.getElementById('accPrev').addEventListener('click',()=>goPan(curPan-1));
+  d.getElementById('accNext').addEventListener('click',()=>goPan(curPan+1));
+  accEl.addEventListener('keydown',e=>{if(!isCarousel())return;if(e.key==='ArrowRight'){e.preventDefault();goPan(curPan+1)}if(e.key==='ArrowLeft'){e.preventDefault();goPan(curPan-1)}});
+
+  /* ---------------- scroll engine ---------------- */
+  const nav=d.getElementById('nav'), spine=d.getElementById('spine'), plant=d.getElementById('plant'), steps=d.getElementById('steps'), stepEls=[...d.querySelectorAll('.step')], loop=d.getElementById('loop');
+  const mani=d.getElementById('manifesto'), maniH=d.getElementById('maniH'), maniP=d.getElementById('maniP'), maniPaths=[...d.querySelectorAll('#maniLines path')];
+  const cta=d.getElementById('contato'), mark=d.getElementById('ctaMark'), secs=[...d.querySelectorAll('[data-sec]')], navLinks=[...d.querySelectorAll('[data-nav]')];
+  // marcadores da espinha
+  const mks=secs.map(()=>{const m=d.createElement('span');m.className='mk';spine.appendChild(m);return m});
+  function placeMarks(){const H=d.documentElement.scrollHeight-innerHeight;secs.forEach((s,i)=>{mks[i].style.top=(clamp(s.offsetTop/H)*100)+'%'})}
+  const prog=(el,startFrac=1,endFrac=0)=>{const r=el.getBoundingClientRect();const start=innerHeight*startFrac,end=innerHeight*endFrac-r.height;return clamp((start-r.top)/(start-end))};
+  const stickyProg=el=>{const r=el.getBoundingClientRect();const span=r.height-innerHeight;return span>0?clamp(-r.top/span):(r.top<innerHeight*.5?1:0)};
+  let lastY=scrollY;
+  function onScroll(){
+    const y=scrollY, H=d.documentElement.scrollHeight-innerHeight, sp=H>0?y/H:0;
+    root.style.setProperty('--sp',sp.toFixed(4));
+    nav.classList.toggle('solid',y>80);
+    if(y>lastY+6&&y>400&&!root.classList.contains('open'))nav.classList.add('hide');else if(y<lastY-6)nav.classList.remove('hide');
+    lastY=y;
+    // espinha: claro ou escuro + marcador ativo
+    let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.5)cur=i});
+    mks.forEach((m,i)=>m.classList.toggle('on',i<=cur));
+    spine.classList.toggle('onlight',secs[cur].hasAttribute('data-light'));
+    const id=secs[cur].id;navLinks.forEach(a=>a.classList.toggle('on',a.dataset.nav===id));
+    if(RM){return}
+    // posicionamento
+    plant.style.setProperty('--p',ease(prog(plant,.95,.55)).toFixed(3));
+    // atuação
+    if(stickyCap()){const p=stickyProg(capSec);capList.style.setProperty('--cp',p.toFixed(3));setCap(Math.min(3,Math.floor(p*4)))}
+    // ecossistema linhas
+    const ep=prog(map,.9,.5);map.style.setProperty('--e',ease(ep).toFixed(3));
+    // como trabalhamos
+    const hp=prog(steps,.85,.35);steps.style.setProperty('--p',hp.toFixed(3));stepEls.forEach((s,i)=>s.classList.toggle('on',hp>=i/4+.02||(i===0&&hp>0)));
+    loop.style.setProperty('--lp',clamp((hp-.85)/.15).toFixed(3));
+    // manifesto
+    const mp=innerWidth>760?stickyProg(mani):prog(mani,1,.2);
+    const q=ease(clamp(mp/.35)), iso=ease(clamp((mp-.35)/.35)), m4=ease(clamp((mp-.3)/.5));
+    maniH.style.setProperty('--q',q.toFixed(3));
+    maniH.querySelector('.iso').style.setProperty('--iso',((1-iso)*(innerWidth>760?22:10)).toFixed(2));
+    maniP.style.setProperty('--o',(.15+.85*ease(clamp((mp-.55)/.3))).toFixed(3));
+    const ys=[80,230,380,530];
+    maniPaths.forEach((p,i)=>{const fromLeft=i%2===0;const x0=fromLeft?0:1000;const xm=fromLeft?lerp(-10,420,m4):lerp(1010,580,m4);const ym=lerp(ys[i],520,m4);
+      p.setAttribute('d','M'+x0+' '+ys[i]+' C '+lerp(x0,xm,.6)+' '+ys[i]+' '+xm+' '+lerp(ys[i],ym,.4)+' '+xm+' '+ym+(m4>.98?' L '+(fromLeft?1000:0)+' 520':''));
+      p.style.opacity=(.2+.35*m4).toFixed(2)});
+    // CTA
+    const cp=innerWidth>760?stickyProg(cta):prog(cta,1,.4);
+    const k=ease(clamp(cp/.6));
+    [...mark.querySelectorAll('path')].forEach((p,i)=>p.style.setProperty('--k',clamp(k*1.25-i*.08).toFixed(3)));
+    cta.classList.toggle('done',k>.97);
+  }
+  if(RM){[...mark.querySelectorAll('path')].forEach(p=>p.style.setProperty('--k',1));cta.classList.add('done');plant.style.setProperty('--p',1);steps.style.setProperty('--p',1);stepEls.forEach(s=>s.classList.add('on'));loop.style.setProperty('--lp',1);
+    maniPaths.forEach((p,i)=>{const ys=[80,230,380,530];p.setAttribute('d','M'+(i%2?1000:0)+' '+ys[i]+' L 500 520')})}
+  let ticking=false;
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{onScroll();ticking=false})}},{passive:true});
+  addEventListener('resize',()=>{placeMarks();onScroll()});
+  placeMarks();onScroll();
+  addEventListener('load',()=>{placeMarks();onScroll()});
+
+  /* ---------------- menu mobile ---------------- */
+  const menu=d.getElementById('menu'), burger=d.getElementById('burger');
+  const openMenu=v=>{menu.hidden=!v;burger.setAttribute('aria-expanded',v);d.body.style.overflow=v?'hidden':''};
+  burger.addEventListener('click',()=>openMenu(true));
+  d.getElementById('menuClose').addEventListener('click',()=>openMenu(false));
+  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>openMenu(false)));
+
+  /* ---------------- contato ---------------- */
+  const drawer=d.getElementById('drawer'), form=d.getElementById('cForm'), sent=d.getElementById('cSent');
+  let lastFocus=null;
+  function openC(){lastFocus=d.activeElement;openMenu(false);root.classList.add('open');drawer.setAttribute('aria-hidden','false');d.body.style.overflow='hidden';setTimeout(()=>d.getElementById('f-nome').focus(),300)}
+  function closeC(){root.classList.remove('open');drawer.setAttribute('aria-hidden','true');d.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+  d.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',openC));
+  d.getElementById('dClose').addEventListener('click',closeC);
+  d.getElementById('scrim').addEventListener('click',closeC);
+  addEventListener('keydown',e=>{if(e.key==='Escape'){if(root.classList.contains('open'))closeC();else if(!menu.hidden)openMenu(false)}});
+  form.addEventListener('submit',e=>{e.preventDefault();let ok=true;
+    form.querySelectorAll('[required]').forEach(inp=>{const err=inp.parentElement.querySelector('.err');const bad=!inp.value.trim()||(inp.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value));err.hidden=!bad;inp.setAttribute('aria-invalid',bad);if(bad&&ok){inp.focus();ok=false}});
+    if(ok){form.hidden=true;sent.hidden=false}});
+  d.getElementById('cAgain').addEventListener('click',()=>{form.reset();form.hidden=false;sent.hidden=true});
+})();
+</script>
+
+</body></html>

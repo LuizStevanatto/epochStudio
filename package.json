@@ -1,0 +1,27 @@
+{
+  "name": "epoch-website",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve out",
+    "test:visual": "node scripts/compare.mjs",
+    "test:visual:motion": "node scripts/compare.mjs --motion",
+    "test:e2e": "node scripts/functional.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.2",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.0.2"
+  }
+}
