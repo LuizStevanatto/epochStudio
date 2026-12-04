@@ -1,4 +1,4 @@
-import { LegalPage, Todo } from "@/components/LegalPage";
+import { LegalPage } from "@/components/LegalPage";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -10,7 +10,7 @@ export const metadata = pageMeta(
 // Estrutura conforme a LGPD. Todo o texto deve ser revisado por um profissional jurídico antes da publicação.
 export default function Privacidade() {
   return (
-    <LegalPage title="Política de Privacidade" updated={<Todo>data</Todo>}>
+    <LegalPage title="Política de Privacidade" updated="04 de dezembro de 2026">
       <h2>1. Quem somos</h2>
       <p>
         Este site é operado por L. Stevanatto Consultoria em Tecnologia da Informação Ltda., inscrita no CNPJ 45.963.718/0001-11 (&quot;Epoch&quot;),
@@ -26,7 +26,7 @@ export default function Privacidade() {
 
       <h2>3. Para que usamos e com qual base legal</h2>
       <ul>
-        <li>Responder ao seu contato e conversar sobre um possível projeto: procedimentos preliminares relacionados a contrato, a seu pedido (art. 7º, V) <Todo>confirmar base legal com o jurídico</Todo>.</li>
+        <li>Responder ao seu contato e conversar sobre um possível projeto: procedimentos preliminares relacionados a contrato, a seu pedido (art. 7º, V, da LGPD).</li>
         <li>Entender o uso do site de forma agregada e mantê-lo seguro: legítimo interesse (art. 7º, IX).</li>
       </ul>
       <p>Não vendemos seus dados e não os usamos para publicidade.</p>
@@ -36,14 +36,15 @@ export default function Privacidade() {
       <ul>
         <li><strong>Formspree</strong> (Estados Unidos): recebe e nos entrega as mensagens do formulário.</li>
         <li><strong>Vercel</strong> (Estados Unidos): hospeda o site.</li>
+        <li><strong>Google Workspace</strong> (Estados Unidos): recebimento, armazenamento e gerenciamento de e-mails corporativos.</li>
         <li><strong>Cloudflare</strong> (Estados Unidos): métricas agregadas de uso, sem cookies.</li>
       </ul>
       <p>
-        Parte desses fornecedores está fora do Brasil. Essa transferência internacional segue o art. 33 da LGPD, com base em <Todo>mecanismo de transferência, ex.: cláusulas contratuais padrão</Todo>.
+        Parte desses fornecedores está fora do Brasil. A transferência internacional de dados observa o art. 33 da LGPD e os mecanismos de proteção previstos na Resolução CD/ANPD nº 19/2024.
       </p>
 
       <h2>5. Por quanto tempo guardamos</h2>
-      <p>Guardamos as mensagens do formulário por <Todo>prazo de retenção</Todo>, ou enquanto durar a relação comercial, e as excluímos depois, salvo obrigação legal de mantê-las.</p>
+      <p>Guardamos as mensagens do formulário por até 12 meses ou enquanto durar a relação comercial, ressalvadas as obrigações legais de conservação dos dados.</p>
 
       <h2>6. Cookies</h2>
       <p>Este site não usa cookies de rastreamento nem de publicidade.</p>
@@ -54,8 +55,8 @@ export default function Privacidade() {
         portabilidade, informação sobre com quem compartilhamos e revogação do consentimento. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
 
-      <h2>8. Encarregado (DPO) e contato</h2>
-      <p>Para exercer seus direitos ou tirar dúvidas, fale com nosso encarregado: <Todo>nome do encarregado</Todo>, pelo e-mail <a href="mailto:contato@epochstudio.com.br">contato@epochstudio.com.br</a>.</p>
+      <h2>8. Canal de privacidade e contato</h2>
+      <p>Para exercer seus direitos ou esclarecer dúvidas sobre o tratamento de dados pessoais, entre em contato com a Epoch Studio pelo e-mail <a href="mailto:contato@epochstudio.com.br">contato@epochstudio.com.br</a>.</p>
 
       <h2>9. Segurança</h2>
       <p>Adotamos medidas técnicas e administrativas para proteger seus dados, como transmissão criptografada (HTTPS) e acesso restrito às mensagens recebidas.</p>

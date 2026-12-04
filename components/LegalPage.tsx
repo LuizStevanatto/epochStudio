@@ -20,6 +20,3 @@ export function LegalPage({ title, updated, children }: { title: string; updated
     </>
   );
 }
-
-// Marca de texto pendente: visível na página e fácil de achar com grep "PREENCHER"
-export const Todo = ({ children }: { children: React.ReactNode }) => <mark className="todo">[PREENCHER: {children}]</mark>;

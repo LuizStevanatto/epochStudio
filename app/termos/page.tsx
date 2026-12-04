@@ -1,4 +1,4 @@
-import { LegalPage, Todo } from "@/components/LegalPage";
+import { LegalPage } from "@/components/LegalPage";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -10,7 +10,7 @@ export const metadata = pageMeta(
 // Estrutura base. Todo o texto deve ser revisado por um profissional jurídico antes da publicação.
 export default function Termos() {
   return (
-    <LegalPage title="Termos de Uso" updated={<Todo>data</Todo>}>
+    <LegalPage title="Termos de Uso" updated="04 de dezembro de 2026">
       <h2>1. Aceite</h2>
       <p>
         Ao acessar este site, operado por L. Stevanatto Consultoria em Tecnologia da Informação Ltda., CNPJ 45.963.718/0001-11 (&quot;Epoch&quot;), você concorda com estes Termos de Uso.
@@ -32,7 +32,7 @@ export default function Termos() {
       <h2>5. Responsabilidade</h2>
       <p>
         Buscamos manter as informações corretas e o site disponível, mas não garantimos que ele estará livre de erros ou interrupções.
-        A Epoch não se responsabiliza por decisões tomadas apenas com base no conteúdo do site. <Todo>revisar limitação de responsabilidade com o jurídico</Todo>
+        A Epoch não se responsabiliza por decisões tomadas apenas com base no conteúdo do site.
       </p>
 
       <h2>6. Privacidade</h2>

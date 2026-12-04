@@ -357,7 +357,6 @@ footer .base{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 .legal strong{color:var(--fg);font-weight:500}
 .legal a:not(.btn){color:var(--sinal)}
 .legal .btn{margin-top:40px}
-.todo{background:#FFD84D;color:#000;padding:0 4px}
 
 /* alvo de toque ≥44px sem mudar o visual (padding compensado por margem negativa) */
 footer ul a{display:inline-block;min-width:44px;padding-block:13px;margin-block:-13px}
