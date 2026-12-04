@@ -30,9 +30,11 @@ export default function Termos() {
       <p>Marcas, logotipos, textos, ilustrações e o código deste site pertencem à Epoch ou a seus licenciantes. Não é permitido reproduzi-los sem autorização prévia por escrito.</p>
 
       <h2>5. Responsabilidade</h2>
+      <p>A Epoch busca manter as informações do site atualizadas, corretas e acessíveis, mas não garante a ausência de erros, falhas técnicas ou interrupções temporárias.</p>
+      <p>O conteúdo disponibilizado possui caráter informativo e institucional, não constituindo garantia de resultados ou compromisso de contratação.</p>
       <p>
-        Buscamos manter as informações corretas e o site disponível, mas não garantimos que ele estará livre de erros ou interrupções.
-        A Epoch não se responsabiliza por decisões tomadas apenas com base no conteúdo do site.
+        A Epoch não se responsabiliza por danos decorrentes do uso inadequado do site ou de decisões tomadas exclusivamente com base em seu conteúdo,
+        ressalvadas as responsabilidades previstas na legislação aplicável.
       </p>
 
       <h2>6. Privacidade</h2>
