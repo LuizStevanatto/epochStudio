@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Tri } from "./EpSymbol";
-import { CONTACT_ENDPOINT } from "@/lib/site";
+import { CONTACT_ENDPOINT, PRIVACY_URL } from "@/lib/site";
 
 type Field = "nome" | "empresa" | "email";
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -92,18 +92,21 @@ export function ContatoDrawer() {
         </div>
         <h3 id="dTitle">Conte um pouco sobre a sua operação.</h3>
         <form id="cForm" ref={form} noValidate onSubmit={submit} hidden={sent}>
-          <div className="fld"><label htmlFor="f-nome">Nome</label><input id="f-nome" name="nome" autoComplete="name" required aria-invalid={errs.nome} /><span className="err" hidden={!errs.nome}>Informe seu nome.</span></div>
-          <div className="fld"><label htmlFor="f-emp">Empresa</label><input id="f-emp" name="empresa" autoComplete="organization" required aria-invalid={errs.empresa} /><span className="err" hidden={!errs.empresa}>Informe o nome da empresa.</span></div>
-          <div className="fld"><label htmlFor="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autoComplete="email" required aria-invalid={errs.email} /><span className="err" hidden={!errs.email}>Use um e-mail válido, como nome@empresa.com.br.</span></div>
-          <div className="fld"><label htmlFor="f-ctx">O que você gostaria de melhorar? (opcional)</label><textarea id="f-ctx" name="contexto"></textarea></div>
+          <div className="fld"><label htmlFor="f-nome">Nome</label><input id="f-nome" name="nome" autoComplete="name" maxLength={100} required aria-invalid={errs.nome} /><span className="err" hidden={!errs.nome}>Informe seu nome.</span></div>
+          <div className="fld"><label htmlFor="f-emp">Empresa</label><input id="f-emp" name="empresa" autoComplete="organization" maxLength={120} required aria-invalid={errs.empresa} /><span className="err" hidden={!errs.empresa}>Informe o nome da empresa.</span></div>
+          <div className="fld"><label htmlFor="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autoComplete="email" maxLength={254} required aria-invalid={errs.email} /><span className="err" hidden={!errs.email}>Use um e-mail válido, como nome@empresa.com.br.</span></div>
+          <div className="fld"><label htmlFor="f-ctx">O que você gostaria de melhorar? (opcional)</label><textarea id="f-ctx" name="contexto" maxLength={2000}></textarea></div>
+          {/* honeypot anti-spam: o Formspree descarta envios com _gotcha preenchido */}
+          <input name="_gotcha" hidden tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <button className="btn" type="submit" disabled={status === "sending"}>Enviar <span className="ar">→</span></button>
           {status === "error"
             ? <p className="note" role="alert" style={{ color: "#FF9C9C" }}>Não foi possível enviar agora. Tente novamente em instantes.</p>
             : <p className="note">Responderemos pelo e-mail informado.</p>}
+          <p className="note">Ao enviar, você concorda com a <a href={PRIVACY_URL}>Política de Privacidade</a>.</p>
         </form>
         <div className="sent" id="cSent" hidden={!sent}>
           <span className="nd"></span>
-          <h3 style={{ fontSize: 24 }}>Formulário validado.</h3>
+          <h3 style={{ fontSize: 24 }}>Mensagem enviada.</h3>
           <p className="note">Responderemos pelo e-mail informado.</p>
           <button className="btn ghost" type="button" id="cAgain" onClick={again}>Voltar</button>
         </div>

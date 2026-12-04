@@ -86,7 +86,7 @@ const active = p => p.evaluate(() => { const a = document.activeElement; return 
 const TEST_ENDPOINT = process.env.TEST_ENDPOINT || "https://formspree.io/f/xgakggew";
 {
   const p = await page(1440, 900);
-  for (const [status, expect] of [[500, "Não foi possível enviar agora"], [200, "Formulário validado."]]) {
+  for (const [status, expect] of [[500, "Não foi possível enviar agora"], [200, "Mensagem enviada."]]) {
     await p.unrouteAll();
     await p.route(TEST_ENDPOINT, async r => { posted = Object.fromEntries(await new Response(r.request().postDataBuffer(), { headers: { "content-type": r.request().headers()["content-type"] } }).formData()); r.fulfill({ status, body: "{}" }); });
     if (!(await p.evaluate(() => document.documentElement.classList.contains("open")))) await p.locator(".cta .btn").click();
@@ -95,7 +95,7 @@ const TEST_ENDPOINT = process.env.TEST_ENDPOINT || "https://formspree.io/f/xgakg
     await p.locator("text=" + expect).waitFor();
     ok("endpoint HTTP " + status + " → " + expect);
   }
-  assert.deepEqual(posted, { nome: "Ana", empresa: "X", email: "ana@x.com.br", contexto: "Atendimento" }); ok("campos enviados corretos");
+  assert.deepEqual(posted, { nome: "Ana", empresa: "X", email: "ana@x.com.br", contexto: "Atendimento", _gotcha: "" }); ok("campos enviados corretos + honeypot vazio");
   await p.close();
 }
 // Mobile
