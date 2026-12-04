@@ -53,7 +53,7 @@ export function Cta() {
 					<p>
 						Vamos descobrir como ela pode funcionar na sua empresa.
 					</p>
-					<button className="btn" type="button" data-contact="fim">
+					<button className="btn" type="button" data-contact>
 						Conversar com a Epoch <span className="ar">→</span>
 					</button>
 					{CONTACT_EMAIL ? (

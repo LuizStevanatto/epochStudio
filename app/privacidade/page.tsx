@@ -20,7 +20,7 @@ export default function Privacidade() {
       <h2>2. Quais dados coletamos</h2>
       <ul>
         <li><strong>Formulário de contato:</strong> nome, empresa, e-mail e, se você quiser, uma descrição do que gostaria de melhorar.</li>
-        <li><strong>Métricas de uso:</strong> usamos o Plausible Analytics, que não usa cookies e não coleta dados que identifiquem você. Ele registra apenas dados agregados, como páginas visitadas, origem da visita, tipo de dispositivo e país.</li>
+        <li><strong>Métricas de uso:</strong> usamos o Cloudflare Web Analytics, que não usa cookies e não coleta dados que identifiquem você. Ele registra apenas dados agregados, como páginas visitadas, origem da visita, tipo de dispositivo e país.</li>
         <li><strong>Registros técnicos:</strong> nosso provedor de hospedagem registra dados técnicos de acesso (como endereço IP e navegador) para segurança e funcionamento do site.</li>
       </ul>
 
@@ -36,7 +36,7 @@ export default function Privacidade() {
       <ul>
         <li><strong>Formspree</strong> (Estados Unidos): recebe e nos entrega as mensagens do formulário.</li>
         <li><strong>Vercel</strong> (Estados Unidos): hospeda o site.</li>
-        <li><strong>Plausible Analytics</strong> (União Europeia): métricas agregadas de uso, sem cookies.</li>
+        <li><strong>Cloudflare</strong> (Estados Unidos): métricas agregadas de uso, sem cookies.</li>
       </ul>
       <p>
         Parte desses fornecedores está fora do Brasil. Essa transferência internacional segue o art. 33 da LGPD, com base em <Todo>mecanismo de transferência, ex.: cláusulas contratuais padrão</Todo>.

@@ -35,7 +35,7 @@ export function Nav() {
             </ul>
           </nav>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <button className="btn" type="button" data-contact="nav">Fale com a Epoch <span className="ar">→</span></button>
+            <button className="btn" type="button" data-contact>Fale com a Epoch <span className="ar">→</span></button>
             <button className="burger" type="button" id="burger" ref={burger} aria-label="Abrir menu" aria-expanded={menuOpen} aria-controls="menu" onClick={() => setMenuOpen(true)}><Tri /></button>
           </div>
         </div>

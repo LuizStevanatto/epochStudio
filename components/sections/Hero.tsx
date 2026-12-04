@@ -19,7 +19,7 @@ export function Hero() {
           <h1>{LINES.map((l, i) => <span className="ln" key={i}><span style={v({ "--i": i })}>{l}</span></span>)}</h1>
           <p className="lead">A Epoch desenvolve soluções de inteligência artificial, automação e tecnologia para conectar processos, dados e pessoas em operações mais inteligentes.</p>
           <div className="ctas">
-            <button className="btn" type="button" data-contact="hero">Fale com a Epoch <span className="ar">→</span></button>
+            <button className="btn" type="button" data-contact>Fale com a Epoch <span className="ar">→</span></button>
             <a className="btn ghost" href="#posicionamento">Conheça a Epoch</a>
           </div>
           <div className="scrollhint"><Tri />Role para entrar no sistema</div>
