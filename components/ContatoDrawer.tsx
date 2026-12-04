@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Tri } from "./EpSymbol";
 import { CONTACT_ENDPOINT, PRIVACY_URL } from "@/lib/site";
+import { track } from "@/lib/analytics";
 
 type Field = "nome" | "empresa" | "email";
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -20,6 +21,7 @@ export function ContatoDrawer() {
       const b = (e.target as Element).closest?.("[data-contact]");
       if (!b) return;
       lastFocus.current = b as HTMLElement;
+      track("CTA Contato", { local: b.getAttribute("data-contact") || "?" });
       setOpen(true);
     };
     document.addEventListener("click", onClick);
@@ -73,6 +75,7 @@ export function ContatoDrawer() {
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       setStatus("sent");
+      track("Contato Enviado");
     } catch (err) {
       console.warn("Envio do contato falhou:", err);
       setStatus("error"); // mantém os dados digitados

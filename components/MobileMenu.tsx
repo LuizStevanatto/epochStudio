@@ -13,7 +13,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
       {ITEMS.map(([href, label], i) => (
         <a key={href} className="it" href={href} onClick={onClose}>{label} <span>0{i + 1}</span></a>
       ))}
-      <button className="btn" type="button" data-contact onClick={onClose}>Fale com a Epoch <span className="ar">→</span></button>
+      <button className="btn" type="button" data-contact="menu" onClick={onClose}>Fale com a Epoch <span className="ar">→</span></button>
     </div>
   );
 }
