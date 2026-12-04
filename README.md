@@ -18,7 +18,8 @@ Variáveis de ambiente (Project Settings → Environment Variables):
 |---|---|
 | `NEXT_PUBLIC_CONTACT_ENDPOINT` | URL que recebe o POST JSON `{nome, empresa, email, contexto}` do formulário (multipart, como o guia AJAX do Formspree). Opcional: o padrão é o Formspree `https://formspree.io/f/xgakggew` (em `lib/site.ts`). |
 | `NEXT_PUBLIC_SITE_URL` | URL pública, para o Open Graph. Opcional na Vercel (usa o domínio de produção). |
-| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Token do Cloudflare Web Analytics (só o valor de `token` do snippet JS). Vazio = sem analytics. Mede visitas, origem e Web Vitals; não tem eventos personalizados. |
+
+Analytics: Cloudflare Web Analytics, injetado pelo proxy da Cloudflare (setup automático). Não há código de analytics no app.
 
 ## Pendências de marca
 - Símbolo EP oficial: `components/EpSymbol.tsx` (e `app/icon.svg`, `app/opengraph-image.tsx`).

@@ -6,8 +6,6 @@ export const LINKEDIN_URL: string | null = null;
 export const PRIVACY_URL = "/privacidade";
 export const TERMS_URL = "/termos";
 
-export const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN || "";
-
 export const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "https://formspree.io/f/xgakggew";
 
 export const SITE_URL =
