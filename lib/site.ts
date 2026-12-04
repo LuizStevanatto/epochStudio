@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 // Pendências de marca: preencha quando houver os valores oficiais. null = mostra "a definir".
-export const CONTACT_EMAIL: string | null = null;
+export const CONTACT_EMAIL: string | null = "contato@epochstudio.com.br";
 export const LINKEDIN_URL: string | null = null;
 export const PRIVACY_URL = "/privacidade";
 export const TERMS_URL = "/termos";

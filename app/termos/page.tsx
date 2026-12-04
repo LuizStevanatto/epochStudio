@@ -13,7 +13,7 @@ export default function Termos() {
     <LegalPage title="Termos de Uso" updated={<Todo>data</Todo>}>
       <h2>1. Aceite</h2>
       <p>
-        Ao acessar este site, operado por <Todo>razão social</Todo>, CNPJ <Todo>CNPJ</Todo> (&quot;Epoch&quot;), você concorda com estes Termos de Uso.
+        Ao acessar este site, operado por L. Stevanatto Consultoria em Tecnologia da Informação Ltda., CNPJ 45.963.718/0001-11 (&quot;Epoch&quot;), você concorda com estes Termos de Uso.
         Se não concordar, não utilize o site.
       </p>
 
@@ -42,10 +42,10 @@ export default function Termos() {
       <p>Podemos atualizar estes termos. A data da última atualização fica sempre no topo desta página.</p>
 
       <h2>8. Lei aplicável e foro</h2>
-      <p>Estes termos seguem as leis brasileiras. Fica eleito o foro da comarca de <Todo>cidade/UF</Todo> para resolver eventuais conflitos.</p>
+      <p>Estes termos seguem as leis brasileiras. Fica eleito o foro da comarca de Campinas/SP para resolver eventuais conflitos.</p>
 
       <h2>9. Contato</h2>
-      <p>Dúvidas sobre estes termos: <Todo>e-mail de contato</Todo>.</p>
+      <p>Dúvidas sobre estes termos: <a href="mailto:contato@epochstudio.com.br">contato@epochstudio.com.br</a>.</p>
     </LegalPage>
   );
 }

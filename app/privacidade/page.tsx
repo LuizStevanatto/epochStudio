@@ -13,7 +13,7 @@ export default function Privacidade() {
     <LegalPage title="Política de Privacidade" updated={<Todo>data</Todo>}>
       <h2>1. Quem somos</h2>
       <p>
-        Este site é operado por <Todo>razão social</Todo>, inscrita no CNPJ <Todo>CNPJ</Todo>, com sede em <Todo>endereço completo</Todo> (&quot;Epoch&quot;),
+        Este site é operado por L. Stevanatto Consultoria em Tecnologia da Informação Ltda., inscrita no CNPJ 45.963.718/0001-11 (&quot;Epoch&quot;),
         que atua como controladora dos dados pessoais tratados por meio dele, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, &quot;LGPD&quot;).
       </p>
 
@@ -55,7 +55,7 @@ export default function Privacidade() {
       </p>
 
       <h2>8. Encarregado (DPO) e contato</h2>
-      <p>Para exercer seus direitos ou tirar dúvidas, fale com nosso encarregado: <Todo>nome do encarregado</Todo>, pelo e-mail <Todo>e-mail de privacidade</Todo>.</p>
+      <p>Para exercer seus direitos ou tirar dúvidas, fale com nosso encarregado: <Todo>nome do encarregado</Todo>, pelo e-mail <a href="mailto:contato@epochstudio.com.br">contato@epochstudio.com.br</a>.</p>
 
       <h2>9. Segurança</h2>
       <p>Adotamos medidas técnicas e administrativas para proteger seus dados, como transmissão criptografada (HTTPS) e acesso restrito às mensagens recebidas.</p>
